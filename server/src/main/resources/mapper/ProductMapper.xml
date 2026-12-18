@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.amall.catalog.ProductMapper">
+
+    <sql id="sectionJoin">
+        <if test="section != null">
+            JOIN section_products sp ON sp.product_id = p.id
+            JOIN sections sec ON sec.id = sp.section_id
+                AND sec.code = #{section}
+                AND sec.enabled = 1
+        </if>
+    </sql>
+
+    <sql id="productFilters">
+        <if test="query != null">
+            AND p.name LIKE CONCAT('%', #{query}, '%')
+        </if>
+        <if test="categoryId != null">
+            AND p.category_id = #{categoryId}
+        </if>
+    </sql>
+
+    <sql id="productSummaryColumns">
+        p.id,
+        p.name,
+        COALESCE(
+            MIN(CASE WHEN s.stock &gt; 0 THEN s.price_cent END),
+            MIN(s.price_cent)
+        ) AS min_price_cent,
+        p.cover_url,
+        CASE WHEN SUM(CASE WHEN s.stock &gt; 0 THEN 1 ELSE 0 END) &gt; 0
+             THEN TRUE ELSE FALSE END AS in_stock
+    </sql>
+
+    <sql id="priceRangeHaving">
+        <if test="minPriceCent != null or maxPriceCent != null">
+            HAVING 1 = 1
+            <if test="minPriceCent != null">
+                AND min_price_cent &gt;= #{minPriceCent}
+            </if>
+            <if test="maxPriceCent != null">
+                AND min_price_cent &lt;= #{maxPriceCent}
+            </if>
+        </if>
+    </sql>
+
+    <select id="countProducts" resultType="long">
+        SELECT COUNT(*)
+        FROM (
+            SELECT p.id,
+                   COALESCE(
+                       MIN(CASE WHEN s.stock &gt; 0 THEN s.price_cent END),
+                       MIN(s.price_cent)
+                   ) AS min_price_cent
+            FROM products p
+            JOIN categories c ON c.id = p.category_id AND c.enabled = 1
+            <include refid="sectionJoin"/>
+            JOIN product_skus s ON s.product_id = p.id AND s.status = 'ON_SALE'
+            WHERE p.status = 'ON_SALE'
+              <include refid="productFilters"/>
+            GROUP BY p.id
+            <include refid="priceRangeHaving"/>
+        ) filtered
+    </select>
+
+    <select id="selectProducts" resultType="com.amall.catalog.dto.ProductSummary">
+        SELECT
+            <include refid="productSummaryColumns"/>
+        FROM products p
+        JOIN categories c ON c.id = p.category_id AND c.enabled = 1
+        <include refid="sectionJoin"/>
+        JOIN product_skus s ON s.product_id = p.id AND s.status = 'ON_SALE'
+        WHERE p.status = 'ON_SALE'
+          <include refid="productFilters"/>
+        GROUP BY p.id, p.name, p.cover_url
+        <if test="section != null">
+            , sp.sort_order
+        </if>
+        <include refid="priceRangeHaving"/>
+        ORDER BY
+        <choose>
+            <when test="sort == 'price_asc'">
+                min_price_cent ASC, p.id ASC
+            </when>
+            <when test="sort == 'price_desc'">
+                min_price_cent DESC, p.id ASC
+            </when>
+            <otherwise>
+                <if test="section != null">
+                    sp.sort_order ASC,
+                </if>
+                p.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="selectProductDetail" resultType="com.amall.catalog.dto.ProductDetailRow">
+        SELECT
+            p.id AS id,
+            p.category_id AS categoryId,
+            c.name AS categoryName,
+            c.enabled AS categoryEnabled,
+            p.name AS name,
+            p.description AS description,
+            p.cover_url AS coverUrl,
+            CAST(p.images AS CHAR) AS imagesJson,
+            p.status AS status,
+            COALESCE(
+                MIN(CASE WHEN s.stock &gt; 0 THEN s.price_cent END),
+                MIN(s.price_cent)
+            ) AS minPriceCent,
+            CASE WHEN SUM(CASE WHEN s.stock &gt; 0 THEN 1 ELSE 0 END) &gt; 0
+                 THEN TRUE ELSE FALSE END AS inStock
+        FROM products p
+        JOIN categories c ON c.id = p.category_id
+        LEFT JOIN product_skus s ON s.product_id = p.id AND s.status = 'ON_SALE'
+        WHERE p.id = #{id}
+        GROUP BY p.id, p.category_id, c.name, c.enabled, p.name, p.description,
+                 p.cover_url, p.images, p.status
+    </select>
+
+    <select id="selectProductSkus" resultType="com.amall.catalog.dto.ProductSku">
+        SELECT
+            s.id AS id,
+            s.spec_name AS specName,
+            s.price_cent AS priceCent,
+            s.stock AS stock,
+            CASE WHEN s.stock &gt; 0 THEN TRUE ELSE FALSE END AS inStock
+        FROM product_skus s
+        WHERE s.product_id = #{productId}
+          AND s.status = 'ON_SALE'
+        ORDER BY s.price_cent ASC, s.id ASC
+    </select>
+</mapper>

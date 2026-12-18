@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.amall.home.HomeMapper">
+
+    <select id="selectEnabledBanners" resultType="com.amall.home.dto.BannerItem">
+        SELECT
+            b.id,
+            COALESCE(b.image_url, '') AS image_url,
+            b.target_type,
+            b.target_id,
+            b.sort_order
+        FROM banners b
+        WHERE b.enabled = 1
+          AND (
+              (
+                  b.target_type = 'PRODUCT'
+                  AND EXISTS (
+                      SELECT 1
+                      FROM products p
+                      JOIN categories c ON c.id = p.category_id AND c.enabled = 1
+                      JOIN product_skus s ON s.product_id = p.id AND s.status = 'ON_SALE'
+                      WHERE p.id = b.target_id
+                        AND p.status = 'ON_SALE'
+                  )
+              )
+              OR (
+                  b.target_type = 'SECTION'
+                  AND EXISTS (
+                      SELECT 1
+                      FROM sections sec
+                      WHERE sec.id = b.target_id
+                        AND sec.enabled = 1
+                  )
+              )
+          )
+        ORDER BY b.sort_order ASC, b.id ASC
+    </select>
+
+    <select id="selectEnabledCategories" resultType="com.amall.home.dto.CategoryItem">
+        SELECT
+            c.id,
+            c.name,
+            COALESCE(c.icon_url, '') AS icon_url,
+            c.sort_order
+        FROM categories c
+        WHERE c.enabled = 1
+        ORDER BY c.sort_order ASC, c.id ASC
+    </select>
+
+    <select id="selectEnabledHomeSections" resultType="com.amall.home.dto.HomeSectionMeta">
+        SELECT
+            sec.id,
+            sec.code,
+            sec.name,
+            sec.sort_order
+        FROM sections sec
+        WHERE sec.enabled = 1
+          AND sec.code IN
+          <foreach collection="codes" item="code" open="(" separator="," close=")">
+              #{code}
+          </foreach>
+        ORDER BY sec.sort_order ASC, sec.id ASC
+    </select>
+
+    <select id="selectSectionProducts" resultType="com.amall.home.dto.SectionProductRow">
+        SELECT
+            sec.id AS section_id,
+            <include refid="com.amall.catalog.ProductMapper.productSummaryColumns"/>
+        FROM sections sec
+        JOIN section_products sp ON sp.section_id = sec.id
+        JOIN products p ON p.id = sp.product_id
+        JOIN categories c ON c.id = p.category_id AND c.enabled = 1
+        JOIN product_skus s ON s.product_id = p.id AND s.status = 'ON_SALE'
+        WHERE sec.enabled = 1
+          AND sec.code IN
+          <foreach collection="codes" item="code" open="(" separator="," close=")">
+              #{code}
+          </foreach>
+          AND p.status = 'ON_SALE'
+        GROUP BY sec.id, sec.sort_order, sp.product_id, sp.sort_order, p.id, p.name, p.cover_url
+        ORDER BY sec.sort_order ASC, sec.id ASC, sp.sort_order ASC, sp.product_id ASC
+    </select>
+</mapper>

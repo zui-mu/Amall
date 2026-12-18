@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${AMALL_TEST_DB_URL}
+    username: ${AMALL_TEST_DB_USERNAME}
+    password: ${AMALL_TEST_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 4
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true

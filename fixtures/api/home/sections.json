@@ -1,0 +1,184 @@
+{
+  "code": "OK",
+  "message": "成功",
+  "data": [
+    {
+      "id": 1,
+      "code": "special",
+      "name": "特惠推荐",
+      "sortOrder": 1,
+      "products": [
+        {
+          "id": 101,
+          "name": "横线笔记本",
+          "minPriceCent": 350,
+          "coverUrl": "/images/products/101-1.png",
+          "inStock": true
+        },
+        {
+          "id": 102,
+          "name": "按动中性笔",
+          "minPriceCent": 150,
+          "coverUrl": "/images/products/102-1.png",
+          "inStock": true
+        },
+        {
+          "id": 107,
+          "name": "真无线蓝牙耳机",
+          "minPriceCent": 12900,
+          "coverUrl": "/images/products/107-1.png",
+          "inStock": true
+        },
+        {
+          "id": 111,
+          "name": "USB-C 快充数据线",
+          "minPriceCent": 1900,
+          "coverUrl": "/images/products/111-1.png",
+          "inStock": true
+        },
+        {
+          "id": 113,
+          "name": "纯棉圆领 T 恤",
+          "minPriceCent": 5900,
+          "coverUrl": "/images/products/113-1.png",
+          "inStock": true
+        },
+        {
+          "id": 119,
+          "name": "陶瓷马克杯",
+          "minPriceCent": 3900,
+          "coverUrl": "/images/products/119-1.png",
+          "inStock": true
+        },
+        {
+          "id": 125,
+          "name": "挂耳咖啡",
+          "minPriceCent": 4990,
+          "coverUrl": "/images/products/125-1.png",
+          "inStock": true
+        },
+        {
+          "id": 134,
+          "name": "护手霜",
+          "minPriceCent": 2500,
+          "coverUrl": "/images/products/134-1.png",
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "hot",
+      "name": "爆款推荐",
+      "sortOrder": 2,
+      "products": [
+        {
+          "id": 103,
+          "name": "活页文件夹",
+          "minPriceCent": 1200,
+          "coverUrl": "/images/products/103-1.png",
+          "inStock": true
+        },
+        {
+          "id": 107,
+          "name": "真无线蓝牙耳机",
+          "minPriceCent": 12900,
+          "coverUrl": "/images/products/107-1.png",
+          "inStock": true
+        },
+        {
+          "id": 109,
+          "name": "机械键盘",
+          "minPriceCent": 19900,
+          "coverUrl": "/images/products/109-1.png",
+          "inStock": true
+        },
+        {
+          "id": 114,
+          "name": "轻便帆布鞋",
+          "minPriceCent": 12900,
+          "coverUrl": "/images/products/114-1.png",
+          "inStock": true
+        },
+        {
+          "id": 115,
+          "name": "休闲双肩包",
+          "minPriceCent": 16900,
+          "coverUrl": "/images/products/115-1.png",
+          "inStock": true
+        },
+        {
+          "id": 122,
+          "name": "桌面台灯",
+          "minPriceCent": 8900,
+          "coverUrl": "/images/products/122-1.png",
+          "inStock": true
+        },
+        {
+          "id": 127,
+          "name": "山核桃仁",
+          "minPriceCent": 8990,
+          "coverUrl": "/images/products/127-1.png",
+          "inStock": true
+        },
+        {
+          "id": 133,
+          "name": "丝绒哑光口红",
+          "minPriceCent": 7900,
+          "coverUrl": "/images/products/133-1.png",
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "bundle",
+      "name": "一站买全",
+      "sortOrder": 3,
+      "products": [
+        {
+          "id": 104,
+          "name": "帆布笔袋",
+          "minPriceCent": 1800,
+          "coverUrl": "/images/products/104-1.png",
+          "inStock": true
+        },
+        {
+          "id": 105,
+          "name": "桌面收纳盒",
+          "minPriceCent": 2590,
+          "coverUrl": "/images/products/105-1.png",
+          "inStock": true
+        },
+        {
+          "id": 119,
+          "name": "陶瓷马克杯",
+          "minPriceCent": 3900,
+          "coverUrl": "/images/products/119-1.png",
+          "inStock": true
+        },
+        {
+          "id": 123,
+          "name": "棉麻收纳篮",
+          "minPriceCent": 4900,
+          "coverUrl": "/images/products/123-1.png",
+          "inStock": true
+        },
+        {
+          "id": 128,
+          "name": "茉莉花茶",
+          "minPriceCent": 3990,
+          "coverUrl": "/images/products/128-1.png",
+          "inStock": true
+        },
+        {
+          "id": 135,
+          "name": "化妆棉",
+          "minPriceCent": 1500,
+          "coverUrl": "/images/products/135-1.png",
+          "inStock": true
+        }
+      ]
+    }
+  ]
+}

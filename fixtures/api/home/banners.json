@@ -1,0 +1,27 @@
+{
+  "code": "OK",
+  "message": "成功",
+  "data": [
+    {
+      "id": 1,
+      "imageUrl": "/images/banners/banner-1.png",
+      "targetType": "PRODUCT",
+      "targetId": 101,
+      "sortOrder": 1
+    },
+    {
+      "id": 2,
+      "imageUrl": "/images/banners/banner-2.png",
+      "targetType": "SECTION",
+      "targetId": 1,
+      "sortOrder": 2
+    },
+    {
+      "id": 3,
+      "imageUrl": "/images/banners/banner-3.png",
+      "targetType": "SECTION",
+      "targetId": 3,
+      "sortOrder": 3
+    }
+  ]
+}

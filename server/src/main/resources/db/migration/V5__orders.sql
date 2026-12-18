@@ -1,0 +1,56 @@
+-- 拾光优选订单与订单明细表结构 V5
+CREATE TABLE orders (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '订单ID',
+    order_no VARCHAR(32) NOT NULL COMMENT '唯一订单编号',
+    user_id BIGINT UNSIGNED NOT NULL COMMENT '所属用户ID',
+    status VARCHAR(32) NOT NULL COMMENT 'PENDING_PAYMENT/PENDING_RECEIPT/COMPLETED/CANCELLED',
+    goods_amount_cent INT NOT NULL COMMENT '商品总金额（整数分）',
+    shipping_fee_cent INT NOT NULL DEFAULT 0 COMMENT '运费（整数分，演示为0）',
+    payable_amount_cent INT NOT NULL COMMENT '应付金额（整数分）',
+    recipient VARCHAR(64) NOT NULL COMMENT '收货人快照',
+    phone VARCHAR(32) NOT NULL COMMENT '手机号快照',
+    province VARCHAR(64) NOT NULL COMMENT '省快照',
+    city VARCHAR(64) NOT NULL COMMENT '市快照',
+    district VARCHAR(64) NOT NULL COMMENT '区县快照',
+    detail_address VARCHAR(255) NOT NULL COMMENT '详细地址快照',
+    request_key VARCHAR(128) NOT NULL COMMENT '幂等请求标识 Idempotency-Key',
+    request_hash CHAR(64) NOT NULL COMMENT '规范化请求内容 SHA-256 摘要',
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    paid_at DATETIME(3) NULL COMMENT '模拟支付时间',
+    cancelled_at DATETIME(3) NULL COMMENT '取消时间',
+    completed_at DATETIME(3) NULL COMMENT '完成时间',
+    updated_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_orders_order_no (order_no),
+    UNIQUE KEY uk_orders_user_request (user_id, request_key),
+    KEY idx_orders_user_status_created (user_id, status, created_at, id),
+    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users (id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
+    CONSTRAINT chk_orders_status CHECK (status IN ('PENDING_PAYMENT','PENDING_RECEIPT','COMPLETED','CANCELLED')),
+    CONSTRAINT chk_orders_goods_amount CHECK (goods_amount_cent >= 0),
+    CONSTRAINT chk_orders_shipping_fee CHECK (shipping_fee_cent >= 0),
+    CONSTRAINT chk_orders_payable_amount CHECK (payable_amount_cent >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='订单表';
+
+CREATE TABLE order_items (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '订单明细ID',
+    order_id BIGINT UNSIGNED NOT NULL COMMENT '订单ID',
+    product_id BIGINT UNSIGNED NOT NULL COMMENT '商品ID快照',
+    sku_id BIGINT UNSIGNED NOT NULL COMMENT 'SKU ID快照',
+    product_name VARCHAR(128) NOT NULL COMMENT '商品名称快照',
+    cover_url VARCHAR(255) NOT NULL COMMENT '商品图片快照',
+    spec_name VARCHAR(64) NOT NULL COMMENT '规格名称快照',
+    unit_price_cent INT NOT NULL COMMENT '成交单价（整数分）',
+    quantity INT NOT NULL COMMENT '数量',
+    subtotal_cent INT NOT NULL COMMENT '小计（整数分）',
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (id),
+    KEY idx_order_items_order (order_id),
+    KEY idx_order_items_product (product_id),
+    KEY idx_order_items_sku (sku_id),
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders (id)
+        ON UPDATE RESTRICT ON DELETE CASCADE,
+    CONSTRAINT chk_order_items_unit_price CHECK (unit_price_cent >= 0),
+    CONSTRAINT chk_order_items_quantity CHECK (quantity >= 1),
+    CONSTRAINT chk_order_items_subtotal CHECK (subtotal_cent >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='订单明细表';

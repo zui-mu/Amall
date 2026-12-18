@@ -1,0 +1,42 @@
+{
+  "code": "OK",
+  "message": "成功",
+  "data": [
+    {
+      "id": 1,
+      "name": "数码电子",
+      "iconUrl": "/images/categories/digital.png",
+      "sortOrder": 1
+    },
+    {
+      "id": 2,
+      "name": "服饰鞋包",
+      "iconUrl": "/images/categories/apparel.png",
+      "sortOrder": 2
+    },
+    {
+      "id": 3,
+      "name": "家居生活",
+      "iconUrl": "/images/categories/home.png",
+      "sortOrder": 3
+    },
+    {
+      "id": 4,
+      "name": "食品饮料",
+      "iconUrl": "/images/categories/food.png",
+      "sortOrder": 4
+    },
+    {
+      "id": 5,
+      "name": "美妆个护",
+      "iconUrl": "/images/categories/beauty.png",
+      "sortOrder": 5
+    },
+    {
+      "id": 6,
+      "name": "文具办公",
+      "iconUrl": "/images/categories/stationery.png",
+      "sortOrder": 6
+    }
+  ]
+}

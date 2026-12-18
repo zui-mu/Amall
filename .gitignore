@@ -1,0 +1,97 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / editor settings
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+
+# Logs
+*.log
+logs/
+
+# Local environment files (keep the example template tracked)
+.env
+.env.*
+!.env.example
+
+# Original asset backups and transient staging for material optimization
+fixtures/backups/
+fixtures/.staging/
+
+# Java / Maven build output
+server/target/
+*.class
+
+# Flutter / Dart build output and local caches
+client/build/
+client/.dart_tool/
+client/.flutter-plugins
+client/.flutter-plugins-dependencies
+client/.pub/
+client/.pub-cache/
+client/coverage/
+client/.widget_preview/
+
+# Platform project local files
+client/android/local.properties
+client/android/.gradle/
+client/android/captures/
+client/android/app/debug/
+client/android/app/profile/
+client/android/app/release/
+client/ios/Pods/
+client/ios/.symlinks/
+client/ios/Flutter/ephemeral/
+client/ios/Flutter/Generated.xcconfig
+client/ios/Flutter/flutter_export_environment.sh
+client/macos/Pods/
+client/macos/Flutter/ephemeral/
+
+# Local caches, packages, signing materials and SDK settings
+__pycache__/
+*.py[cod]
+*.apk
+*.aab
+*.hap
+*.app
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.p7b
+*.pem
+*.key
+*.cer
+*.mobileprovision
+key.properties
+local.properties
+client/ohos/.signing/
+client/ohos/.hvigor/
+client/ohos/**/oh_modules/
+client/ohos/**/node_modules/
+
+# Course materials, working notes and private deliverables stay local.
+/GOAL.md
+/开发提示词.html
+/docs/本地备份/
+/docs/交付/
+/docs/实验/
+/docs/课程资料/
+/docs/superpowers/
+/docs/开发进度.md
+/docs/课程验收.md
+/docs/环境检查.md
+/docs/AndroidStudio开发与调试指南.md
+/docs/Android运行指南.md
+/docs/鸿蒙环境预检查.md
+/docs/鸿蒙适配记录.md
+/docs/联调.md
+/docs/测试/平台矩阵.md
+/docs/screenshots/*
+!/docs/screenshots/m0-061-*.png
+~$*

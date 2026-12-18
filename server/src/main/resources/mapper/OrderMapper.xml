@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.amall.orders.OrderMapper">
+
+    <sql id="orderColumns">
+        id, order_no, user_id, status, goods_amount_cent, shipping_fee_cent,
+        payable_amount_cent, recipient, phone, province, city, district, detail_address,
+        request_key, request_hash, created_at, paid_at, cancelled_at, completed_at
+    </sql>
+
+    <sql id="skuColumns">
+        s.id AS sku_id,
+        s.product_id AS product_id,
+        p.name AS product_name,
+        p.cover_url AS cover_url,
+        s.spec_name AS spec_name,
+        s.price_cent AS price_cent,
+        s.stock AS stock,
+        s.status AS sku_status,
+        p.status AS product_status,
+        c.enabled AS category_enabled
+    </sql>
+
+    <select id="selectOrderByUserAndKey" resultType="com.amall.orders.dto.OrderRow" flushCache="true" useCache="false">
+        SELECT <include refid="orderColumns"/>
+        FROM orders WHERE user_id = #{userId} AND request_key = #{requestKey}
+    </select>
+
+    <select id="selectOrderByUserAndKeyForUpdate" resultType="com.amall.orders.dto.OrderRow" flushCache="true" useCache="false">
+        SELECT <include refid="orderColumns"/>
+        FROM orders WHERE user_id = #{userId} AND request_key = #{requestKey} FOR UPDATE
+    </select>
+
+    <select id="selectCartRows" resultType="com.amall.orders.dto.OrderCartRow">
+        SELECT ci.id, ci.sku_id, ci.quantity, s.product_id, p.name AS product_name,
+               p.cover_url, s.spec_name, s.price_cent, s.stock, s.status AS sku_status,
+               p.status AS product_status, c.enabled AS category_enabled
+        FROM cart_items ci
+        JOIN product_skus s ON s.id = ci.sku_id
+        JOIN products p ON p.id = s.product_id
+        JOIN categories c ON c.id = p.category_id
+        WHERE ci.user_id = #{userId}
+          AND ci.id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY ci.sku_id ASC, ci.id ASC
+    </select>
+
+    <select id="selectCartRowsForUpdate" resultType="com.amall.orders.dto.OrderCartRow">
+        SELECT ci.id, ci.sku_id, ci.quantity, s.product_id, p.name AS product_name,
+               p.cover_url, s.spec_name, s.price_cent, s.stock, s.status AS sku_status,
+               p.status AS product_status, c.enabled AS category_enabled
+        FROM cart_items ci
+        JOIN product_skus s ON s.id = ci.sku_id
+        JOIN products p ON p.id = s.product_id
+        JOIN categories c ON c.id = p.category_id
+        WHERE ci.user_id = #{userId}
+          AND ci.id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY ci.sku_id ASC, ci.id ASC
+        FOR UPDATE
+    </select>
+
+    <select id="selectSku" resultType="com.amall.orders.dto.OrderSkuRow">
+        SELECT <include refid="skuColumns"/>
+        FROM product_skus s
+        JOIN products p ON p.id = s.product_id
+        JOIN categories c ON c.id = p.category_id
+        WHERE s.id = #{skuId}
+    </select>
+
+    <select id="selectSkuForUpdate" resultType="com.amall.orders.dto.OrderSkuRow">
+        SELECT <include refid="skuColumns"/>
+        FROM product_skus s
+        JOIN products p ON p.id = s.product_id
+        JOIN categories c ON c.id = p.category_id
+        WHERE s.id = #{skuId}
+        FOR UPDATE
+    </select>
+
+    <update id="deductStock">
+        UPDATE product_skus
+        SET stock = stock - #{quantity}
+        WHERE id = #{skuId} AND status = 'ON_SALE' AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="restoreStock">
+        UPDATE product_skus SET stock = stock + #{quantity} WHERE id = #{skuId}
+    </update>
+
+    <insert id="insertOrder" parameterType="com.amall.orders.dto.OrderRow"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (
+            order_no, user_id, status, goods_amount_cent, shipping_fee_cent, payable_amount_cent,
+            recipient, phone, province, city, district, detail_address, request_key, request_hash, created_at
+        ) VALUES (
+            #{orderNo}, #{userId}, #{status}, #{goodsAmountCent}, #{shippingFeeCent}, #{payableAmountCent},
+            #{recipient}, #{phone}, #{province}, #{city}, #{district}, #{detailAddress}, #{requestKey}, #{requestHash}, #{createdAt}
+        )
+    </insert>
+
+    <insert id="insertOrderItem" parameterType="com.amall.orders.dto.OrderItemRow">
+        INSERT INTO order_items (
+            order_id, product_id, sku_id, product_name, cover_url, spec_name,
+            unit_price_cent, quantity, subtotal_cent
+        ) VALUES (
+            #{orderId}, #{productId}, #{skuId}, #{productName}, #{coverUrl}, #{specName},
+            #{unitPriceCent}, #{quantity}, #{subtotalCent}
+        )
+    </insert>
+
+    <delete id="deleteCartItems">
+        DELETE FROM cart_items
+        WHERE user_id = #{userId}
+          AND id IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+
+    <select id="selectOrderByIdAndUser" resultType="com.amall.orders.dto.OrderRow">
+        SELECT <include refid="orderColumns"/>
+        FROM orders WHERE id = #{id} AND user_id = #{userId}
+    </select>
+
+    <select id="selectOrderByIdAndUserForUpdate" resultType="com.amall.orders.dto.OrderRow">
+        SELECT <include refid="orderColumns"/>
+        FROM orders WHERE id = #{id} AND user_id = #{userId} FOR UPDATE
+    </select>
+
+    <select id="selectOrderItems" resultType="com.amall.orders.dto.OrderItemRow">
+        SELECT id, order_id, product_id, sku_id, product_name, cover_url, spec_name,
+               unit_price_cent, quantity, subtotal_cent
+        FROM order_items WHERE order_id = #{orderId} ORDER BY id ASC
+    </select>
+
+    <select id="countOrders" resultType="long">
+        SELECT COUNT(*) FROM orders WHERE user_id = #{userId}
+        <if test="status != null">AND status = #{status}</if>
+    </select>
+
+    <select id="selectOrders" resultType="com.amall.orders.dto.OrderRow">
+        SELECT <include refid="orderColumns"/>
+        FROM orders WHERE user_id = #{userId}
+        <if test="status != null">AND status = #{status}</if>
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <update id="markPaid">
+        UPDATE orders SET status = 'PENDING_RECEIPT', paid_at = #{time}
+        WHERE id = #{id} AND user_id = #{userId} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markCancelled">
+        UPDATE orders SET status = 'CANCELLED', cancelled_at = #{time}
+        WHERE id = #{id} AND user_id = #{userId} AND status = 'PENDING_PAYMENT'
+    </update>
+
+    <update id="markCompleted">
+        UPDATE orders SET status = 'COMPLETED', completed_at = #{time}
+        WHERE id = #{id} AND user_id = #{userId} AND status = 'PENDING_RECEIPT'
+    </update>
+</mapper>
